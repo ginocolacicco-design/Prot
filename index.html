@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>AddominoProt</title>
+
+<!-- PWA: iOS -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AddominoProt">
+<meta name="format-detection" content="telephone=no">
+
+<!-- PWA: Android -->
+<meta name="theme-color" content="#12121f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="AddominoProt">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* ═══════════════════════════════
+   DESIGN SYSTEM — "Clinical Warmth"
+   ═══════════════════════════════ */
+:root {
+  --ink: #12121f;
+  --ink-90: #2a2a3d;
+  --ink-60: #6b6b82;
+  --ink-40: #9999ad;
+  --ink-20: #c8c8d4;
+  --paper: #f5f2ec;
+  --paper-warm: #ece8df;
+  --white: #fffdf9;
+  --accent: #c0533a;
+  --accent-soft: #e8a090;
+  --accent-bg: #fdf0ec;
+  --teal: #2d7a66;
+  --teal-bg: #e8f4f0;
+  --gold: #b8922a;
+  --gold-bg: #faf5e6;
+  --blue: #3a6698;
+  --blue-bg: #ebf1f8;
+  --violet: #6b5aad;
+  --violet-bg: #f0edf7;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --nav-h: 64px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --tap: 48px; /* minimum touch target */
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 16px rgba(0,0,0,.08);
+  --shadow-up: 0 -2px 20px rgba(0,0,0,.08);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+h1,h2,h3,.serif { font-family: 'Instrument Serif', Georgia, serif; }
+
+/* SCROLLBAR (desktop fallback) */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--ink-20); border-radius: 2px; }
+
+/* ═══ APP SHELL ═══ */
+#app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── STATUS BAR SPACER (iOS) ── */
+.status-spacer {
+  height: var(--safe-top);
+  background: var(--ink);
+  flex-shrink: 0;
+}
+
+/* ── HEADER ── */
+.hdr {
+  background: var(--ink);
+  padding: 12px 20px;
+  padding-left: calc(20px + var(--safe-left));
+  padding-right: calc(20px + var(--safe-right));
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+  min-height: 52px;
+  position: relative;
+  z-index: 50;
+}
+.hdr-title {
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: -.01em;
+}
+.hdr-title em { color: var(--accent-soft); font-style: italic; }
+.hdr-subtitle {
+  font-family: 'Outfit', sans-serif;
+  font-size: .65rem;
+  font-weight: 500;
+  color: rgba(255,255,255,.35);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+.hdr-back {
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.1);
+  color: rgba(255,255,255,.8);
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-family: inherit; font-size: .82rem; font-weight: 500;
+  cursor: pointer;
+  min-height: var(--tap);
+  transition: all .15s;
+  -webkit-user-select: none; user-select: none;
+}
+.hdr-back:active { background: rgba(255,255,255,.16); transform: scale(.96); }
+
+/* ── SCROLL AREA ── */
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+}
+.scroll-inner {
+  padding: 16px 16px calc(var(--nav-h) + var(--safe-bottom) + 16px);
+  padding-left: calc(16px + var(--safe-left));
+  padding-right: calc(16px + var(--safe-right));
+  max-width: 600px;
+  margin: 0 auto;
+  /* Page transition */
+  animation: pageIn .3s cubic-bezier(.25,.46,.45,.94);
+}
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── BOTTOM NAV ── */
+.nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: calc(var(--nav-h) + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--white);
+  border-top: 1px solid rgba(0,0,0,.06);
+  box-shadow: var(--shadow-up);
+  display: flex;
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 3px;
+  background: none; border: none;
+  font-family: inherit; font-size: .68rem; font-weight: 600;
+  color: var(--ink-40);
+  cursor: pointer;
+  transition: all .2s;
+  min-height: var(--tap);
+  -webkit-user-select: none; user-select: none;
+  position: relative;
+}
+.nav-btn svg { width: 22px; height: 22px; transition: all .2s; }
+.nav-btn.active { color: var(--accent); }
+.nav-btn.active svg { transform: scale(1.1); }
+.nav-btn.active::before {
+  content: '';
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 32px; height: 3px;
+  background: var(--accent);
+  border-radius: 0 0 3px 3px;
+}
+.nav-btn:active { transform: scale(.92); }
+
+/* ═══ COMPONENTS ═══ */
+
+/* Search */
+.search-wrap { position: relative; margin-bottom: 14px; }
+.search-wrap input {
+  width: 100%; padding: 14px 14px 14px 46px;
+  background: var(--white);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+  font-family: inherit; font-size: .95rem; font-weight: 400;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  outline: none; transition: all .2s;
+  min-height: var(--tap);
+}
+.search-wrap input:focus { border-color: var(--accent); box-shadow: var(--shadow-md); }
+.search-wrap input::placeholder { color: var(--ink-20); }
+.search-wrap .ico {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  width: 20px; height: 20px; color: var(--ink-20);
+}
+
+/* Category header */
+.cat-hdr {
+  display: flex; align-items: center; gap: 8px;
+  padding: 18px 0 8px;
+  font-family: 'Outfit', sans-serif;
+  font-size: .7rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .1em;
+  color: var(--accent);
+}
+.cat-hdr::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(to right, var(--accent-soft), transparent);
+}
+
+/* Protocol card */
+.p-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: all .15s;
+  min-height: 64px;
+  -webkit-user-select: none; user-select: none;
+  border: 1.5px solid transparent;
+}
+.p-card:active { transform: scale(.98); background: var(--paper-warm); }
+.p-card h3 { font-family: 'Outfit', sans-serif; font-size: .95rem; font-weight: 600; line-height: 1.3; }
+.p-card p { font-size: .78rem; color: var(--ink-60); line-height: 1.35; margin-top: 3px; }
+.p-card .arr { color: var(--ink-20); flex-shrink: 0; width: 18px; height: 18px; }
+.p-card .pts-count {
+  font-size: .65rem; font-weight: 700;
+  color: var(--ink-40);
+  background: var(--paper);
+  padding: 2px 8px; border-radius: 20px;
+  margin-top: 6px; display: inline-block;
+}
+
+/* Detail view */
+.det-hero {
+  background: var(--ink);
+  color: #fff;
+  margin: -16px -16px 16px;
+  margin-left: calc(-16px - var(--safe-left));
+  margin-right: calc(-16px - var(--safe-right));
+  padding: 28px calc(20px + var(--safe-right)) 28px calc(20px + var(--safe-left));
+  position: relative;
+  overflow: hidden;
+}
+.det-hero::after {
+  content: ''; position: absolute;
+  top: -40px; right: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(192,83,58,.2), transparent 70%);
+  border-radius: 50%;
+}
+.det-hero h2 { font-size: 1.5rem; font-weight: 400; line-height: 1.2; position: relative; z-index: 1; }
+.det-hero .rx-badge {
+  display: inline-block; margin-top: 10px;
+  padding: 5px 12px; border-radius: 8px;
+  font-family: 'Outfit', sans-serif;
+  font-size: .72rem; font-weight: 600;
+  background: rgba(255,255,255,.1);
+  border: 1px solid rgba(255,255,255,.12);
+  color: var(--accent-soft);
+  position: relative; z-index: 1;
+}
+.det-hero .desc {
+  margin-top: 12px; font-family: 'Outfit', sans-serif;
+  font-size: .85rem; color: rgba(255,255,255,.6);
+  line-height: 1.5; position: relative; z-index: 1;
+}
+
+.clin-note {
+  background: var(--gold-bg);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 12px 14px; margin-bottom: 14px;
+  font-size: .82rem; color: #7a6520; line-height: 1.45;
+}
+.clin-note strong { color: #5a4a10; }
+
+/* Points list */
+.pts-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden; margin-bottom: 14px;
+}
+.pts-card .hd {
+  padding: 12px 16px;
+  font-family: 'Outfit', sans-serif;
+  font-size: .78rem; font-weight: 700;
+  color: var(--ink-60);
+  background: rgba(0,0,0,.015);
+  border-bottom: 1px solid rgba(0,0,0,.04);
+  text-transform: uppercase; letter-spacing: .06em;
+}
+.pt-row {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(0,0,0,.03);
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px;
+}
+.pt-row:last-child { border-bottom: none; }
+.pt-name { font-weight: 600; font-size: .9rem; line-height: 1.3; }
+.pt-note { font-size: .72rem; color: var(--ink-40); margin-top: 2px; }
+.badges { display: flex; flex-wrap: wrap; gap: 5px; flex-shrink: 0; }
+.badge {
+  padding: 4px 10px; border-radius: 20px;
+  font-size: .65rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .03em;
+  white-space: nowrap;
+}
+.b-earth  { background: var(--gold-bg); color: var(--gold); }
+.b-man    { background: var(--teal-bg); color: var(--teal); }
+.b-heaven { background: var(--blue-bg); color: var(--blue); }
+.b-central  { background: var(--paper); color: var(--ink-40); }
+.b-bilat    { background: var(--violet-bg); color: var(--violet); }
+.b-ipsi     { background: var(--accent-bg); color: var(--accent); }
+.b-contra   { background: var(--teal-bg); color: var(--teal); }
+
+/* Legend */
+.legend {
+  background: var(--blue-bg);
+  border-radius: var(--radius);
+  padding: 16px;
+  border: 1px solid rgba(58,102,152,.1);
+}
+.legend h4 {
+  font-family: 'Outfit', sans-serif;
+  font-size: .82rem; font-weight: 700; color: var(--blue);
+  margin-bottom: 12px;
+}
+.legend-row { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+.legend-row:last-child { margin-bottom: 0; }
+.legend-row .lbl { font-size: .78rem; color: var(--ink-60); line-height: 1.4; }
+.legend-row strong { color: var(--ink); }
+
+/* ═══ EXPERT TAB ═══ */
+.expert-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+}
+.expert-card h2 { font-size: 1.2rem; margin-bottom: 4px; }
+.expert-card .sub { font-size: .82rem; color: var(--ink-40); margin-bottom: 14px; line-height: 1.4; }
+.expert-card textarea {
+  width: 100%; min-height: 110px; resize: vertical;
+  padding: 14px; border: 2px solid var(--paper-warm);
+  border-radius: var(--radius-sm);
+  font-family: inherit; font-size: .92rem;
+  background: var(--paper); color: var(--ink);
+  outline: none; transition: border-color .2s;
+  -webkit-appearance: none;
+}
+.expert-card textarea:focus { border-color: var(--accent); }
+
+/* Quick tags */
+.qtags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.qtag {
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-family: inherit; font-size: .76rem; font-weight: 500;
+  border: 1.5px solid var(--paper-warm);
+  background: var(--white); color: var(--ink-60);
+  cursor: pointer; transition: all .15s;
+  min-height: 36px;
+  display: flex; align-items: center;
+  -webkit-user-select: none; user-select: none;
+}
+.qtag:active { transform: scale(.95); background: var(--accent-bg); border-color: var(--accent-soft); color: var(--accent); }
+
+.btn-go {
+  width: 100%; margin-top: 12px; padding: 16px;
+  background: var(--ink); color: #fff;
+  border: none; border-radius: var(--radius);
+  font-family: inherit; font-size: .95rem; font-weight: 600;
+  cursor: pointer; transition: all .15s;
+  min-height: 54px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  -webkit-user-select: none; user-select: none;
+}
+.btn-go:active { transform: scale(.97); background: var(--ink-90); }
+.btn-go:disabled { opacity: .4; pointer-events: none; }
+
+/* Result cards */
+.res-section { margin-top: 16px; }
+.res-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 10px; overflow: hidden;
+  cursor: pointer; transition: all .15s;
+  border: 1.5px solid transparent;
+  -webkit-user-select: none; user-select: none;
+}
+.res-card:active { transform: scale(.98); }
+.res-card.top { border-color: var(--accent); }
+.res-top {
+  padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.res-top h3 { font-family: 'Outfit', sans-serif; font-size: .92rem; font-weight: 600; }
+.res-score {
+  padding: 4px 10px; border-radius: 20px;
+  font-size: .65rem; font-weight: 700;
+  text-transform: uppercase;
+}
+.sc-hi { background: var(--accent-bg); color: var(--accent); }
+.sc-md { background: var(--gold-bg); color: var(--gold); }
+.sc-lo { background: var(--paper); color: var(--ink-40); }
+.res-body {
+  padding: 0 16px 14px;
+  font-size: .82rem; color: var(--ink-60); line-height: 1.5;
+}
+.res-cat {
+  font-size: .65rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .06em; color: var(--teal); margin-bottom: 4px;
+}
+.res-reason { margin-top: 6px; font-style: italic; color: var(--ink-40); font-size: .78rem; }
+.res-pts {
+  padding: 10px 16px; background: rgba(0,0,0,.015);
+  border-top: 1px solid rgba(0,0,0,.03);
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.res-pt {
+  padding: 3px 8px; border-radius: 6px;
+  background: var(--paper); font-size: .7rem; color: var(--ink-60);
+}
+
+.lat-note {
+  background: var(--teal-bg); border-radius: var(--radius-sm);
+  padding: 10px 14px; margin-top: 10px;
+  font-size: .8rem; color: var(--teal); line-height: 1.4;
+}
+.disclaimer {
+  margin-top: 12px; padding: 12px 14px;
+  background: var(--paper-warm); border-radius: var(--radius-sm);
+  font-size: .72rem; color: var(--ink-40); line-height: 1.5;
+}
+.empty-state {
+  text-align: center; padding: 50px 20px;
+  color: var(--ink-20); font-size: .9rem;
+}
+
+/* ── INSTALL BANNER ── */
+.install-bar {
+  position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 10px);
+  left: 16px; right: 16px;
+  max-width: 568px; margin: 0 auto;
+  background: var(--ink);
+  color: #fff; border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  box-shadow: var(--shadow-lg);
+  z-index: 200;
+  animation: slideUp .4s cubic-bezier(.25,.46,.45,.94);
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.install-bar p { font-size: .82rem; line-height: 1.3; }
+.install-bar p small { display: block; font-size: .72rem; color: rgba(255,255,255,.5); margin-top: 2px; }
+.install-bar button {
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px;
+  padding: 10px 18px; font-family: inherit;
+  font-size: .82rem; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+  min-height: var(--tap);
+}
+.install-bar button:active { opacity: .8; }
+.install-bar .dismiss {
+  background: transparent; color: rgba(255,255,255,.5);
+  padding: 8px; font-size: 1.2rem; min-width: 36px;
+}
+
+/* ── iOS scroll fixes ── */
+@supports (-webkit-touch-callout: none) {
+  .scroll-area { -webkit-overflow-scrolling: touch; }
+}
+
+@media (max-width: 380px) {
+  .det-hero h2 { font-size: 1.3rem; }
+  .pt-row { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  PWA BOOTSTRAP: Inline Manifest + Service Worker
+// ═══════════════════════════════════════════════════════════
+
+(function initPWA() {
+  // Generate icons as SVG data URIs
+  function makeIcon(size) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="108" fill="#12121f"/>
+      <circle cx="256" cy="220" r="80" fill="none" stroke="#c0533a" stroke-width="6" opacity=".3"/>
+      <circle cx="256" cy="220" r="50" fill="none" stroke="#c0533a" stroke-width="6" opacity=".5"/>
+      <circle cx="256" cy="220" r="20" fill="#c0533a" opacity=".8"/>
+      <line x1="256" y1="140" x2="256" y2="300" stroke="#c0533a" stroke-width="4" opacity=".25"/>
+      <line x1="176" y1="220" x2="336" y2="220" stroke="#c0533a" stroke-width="4" opacity=".25"/>
+      <text x="256" y="380" text-anchor="middle" font-family="Georgia,serif" font-size="64" font-style="italic" fill="#e8a090">Aa</text>
+    </svg>`;
+    return 'data:image/svg+xml;base64,' + btoa(svg);
+  }
+
+  // Manifest
+  const manifest = {
+    name: "AddominoProt — Agopuntura Addominale",
+    short_name: "AddominoProt",
+    description: "Protocolli di Agopuntura Addominale (Metodo Bo Zhiyun)",
+    start_url: ".",
+    display: "standalone",
+    orientation: "portrait",
+    background_color: "#f5f2ec",
+    theme_color: "#12121f",
+    icons: [
+      { src: makeIcon(192), sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+      { src: makeIcon(512), sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+    ]
+  };
+  const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const mURL = URL.createObjectURL(mBlob);
+  const link = document.createElement('link');
+  link.rel = 'manifest';
+  link.href = mURL;
+  document.head.appendChild(link);
+
+  // Apple touch icon
+  const appleIcon = document.createElement('link');
+  appleIcon.rel = 'apple-touch-icon';
+  appleIcon.href = makeIcon(180);
+  document.head.appendChild(appleIcon);
+
+  // Service Worker
+  const swCode = `
+    const CACHE = 'addominoprot-v3';
+    self.addEventListener('install', e => {
+      e.waitUntil(
+        caches.open(CACHE).then(c => c.addAll(['./', self.location.href.replace(/\\/sw\\.js.*/, '')]))
+      );
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(
+        caches.keys().then(keys => Promise.all(
+          keys.filter(k => k !== CACHE).map(k => caches.delete(k))
+        ))
+      );
+      self.clients.claim();
+    });
+    self.addEventListener('fetch', e => {
+      e.respondWith(
+        caches.match(e.request).then(r => r || fetch(e.request).catch(() => caches.match('./')))
+      );
+    });
+  `;
+  if ('serviceWorker' in navigator) {
+    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+    const swURL = URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swURL, { scope: '.' }).catch(() => {});
+  }
+})();
+
+
+// ═══════════════════════════════════════════
+//  PROTOCOL DATABASE
+// ═══════════════════════════════════════════
+
+const P = [
+  {id:"cervicalgia",nm:"Cervicalgia",cat:"Muscoloscheletrico",rx:"Cielo-Terra",
+   desc:"Dolore e tensione cervicale. Cielo-Terra come base per regione testa/collo.",cn:"",
+   kw:["cervicale","cervicalgia","collo","torcicollo","rigidità cervicale","neck","colpo di frusta","nucale"],
+   br:["collo","cervicale","testa"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:"Profonda per testa/collo"},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 17 (Shangqu)",s:"Bilaterale",d:"Media",nt:"Rilassa muscolatura locale"}
+  ]},
+  {id:"cervicoartrosi",nm:"Cervicoartrosi",cat:"Muscoloscheletrico",rx:"Cielo-Terra",
+   desc:"Artrosi cervicale cronica. Ab7 bilaterale e Ab1/Ab2 per parestesie mani.",cn:"KI17/18 superficiali. ST24 media.",
+   kw:["artrosi cervicale","cervicoartrosi","spondilosi","osteofiti","degenerativa","discopatia cervicale","ernia cervicale","parestesie mani","formicolio mani"],
+   br:["collo","cervicale","mani"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 17 (Shangqu)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:"Qi verso arti superiori"},
+     {n:"Ab 7 (Qipang)",s:"Bilaterale",d:"Media",nt:"0.5 cun lat. a CV6"}
+  ]},
+  {id:"periartrite",nm:"Periartrite Spalla",cat:"Muscoloscheletrico",rx:"Cielo-Terra",
+   desc:"Spalla congelata. RCT: 95.8% vs 91.7%. Fase adesione: Yin Qi Gui Yuan completa (91.7% vs 79.2%, P<0.05).",cn:"",
+   kw:["spalla","periartrite","congelata","capsulite","frozen shoulder","abduzione","impingement","cuffia rotatori"],
+   br:["spalla","braccio"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 17 (Shangqu)",s:"Controlat.",d:"Media",nt:"Lato sano"},
+     {n:"ST 24 (Huaroumen)",s:"Omolat.",d:"Superficiale",nt:"Lato malato"}
+  ]},
+  {id:"epicondilite",nm:"Epicondilite",cat:"Muscoloscheletrico",rx:"Cielo-Terra",
+   desc:"Gomito del tennista/golfista. Epitrocleite: Ab1 più profondo.",cn:"Triangolare sugli Ahshi.",
+   kw:["gomito","epicondilite","epitrocleite","tennista","golfista","laterale gomito","presa"],
+   br:["gomito","avambraccio"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 17 (Shangqu)",s:"Controlat.",d:"Media",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Omolat.",d:"Media",nt:""},
+     {n:"Ab 1 (Gomito)",s:"Omolat.",d:"Superficiale",nt:"Triangolare Ahshi"}
+  ]},
+  {id:"tunnel_carpale",nm:"Tunnel Carpale",cat:"Muscoloscheletrico",rx:"Cielo-Terra",
+   desc:"Compressione nervo mediano. Estende il protocollo epicondilite distalmente.",cn:"",
+   kw:["tunnel carpale","polso","mediano","formicolio","parestesie","carpal","intorpidimento mano","notturno","computer","mouse"],
+   br:["polso","mano"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 17 (Shangqu)",s:"Controlat.",d:"Media",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Omolat.",d:"Media",nt:""},
+     {n:"Ab 1 (Gomito)",s:"Omolat.",d:"Superficiale",nt:""},
+     {n:"Ab 2 (Polso)",s:"Omolat.",d:"Superficiale",nt:""}
+  ]},
+  {id:"dorsalgia",nm:"Dorsalgia",cat:"Muscoloscheletrico",rx:"CV12, CV6, CV4",
+   desc:"Dolore regione dorsale della schiena.",cn:"",
+   kw:["dorsale","dorsalgia","schiena alta","interscapolare","scapole","toracico","cifosi"],
+   br:["dorso","schiena","scapole"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"SP 15 (Daheng)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+  {id:"lombalgia",nm:"Lombalgia",cat:"Muscoloscheletrico",rx:"Yin Qi Gui Yuan",
+   desc:"Dolore parte bassa schiena. KI13 rinforza CV4.",cn:"Aghi regolati per localizzazione dolore.",
+   kw:["lombalgia","lombare","schiena bassa","mal di schiena","low back","lumbago","colpo della strega","ernia lombare","discopatia"],
+   br:["lombare","schiena"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:"Rinforza CV4"},
+     {n:"ST 26 (Wailing)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+  {id:"lombosciatalgia",nm:"Lombosciatalgia",cat:"Muscoloscheletrico",rx:"Yin Qi Gui Yuan",
+   desc:"Dolore lombare irradiato lungo il nervo sciatico.",cn:"ST24 bilat. per GB30. Formato 3 stelle.",
+   kw:["sciatica","sciatalgia","lombosciatalgia","nervo sciatico","irradiato gamba","gluteo","natica","radicolopatia","ernia disco","L4","L5","S1"],
+   br:["lombare","gluteo","gamba","coscia"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"ST 26 (Wailing)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"Ab 4 (Ginocchio)",s:"Omolat.",d:"Superficiale",nt:""},
+     {n:"Ab 6 (Gamba inf.)",s:"Omolat.",d:"Superficiale",nt:""}
+  ]},
+  {id:"gonalgia",nm:"Gonalgia",cat:"Muscoloscheletrico",rx:"Yin Qi Gui Yuan",
+   desc:"Dolore al ginocchio.",cn:"",
+   kw:["ginocchio","gonalgia","gonartrosi","menisco","crociato","rotula","condropatia","scale"],
+   br:["ginocchio"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"ST 26 (Wailing)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"Ab 7 (Qipang)",s:"Controlat.",d:"Media",nt:""},
+     {n:"Ab 4 (Ginocchio)",s:"Omolat.",d:"Superficiale",nt:""}
+  ]},
+  {id:"caviglia",nm:"Dolori Caviglia/Piede",cat:"Muscoloscheletrico",rx:"Yin Qi Gui Yuan",
+   desc:"Problematiche articolari o traumi alla caviglia.",cn:"",
+   kw:["caviglia","distorsione","malleolo","piede","tallone","achille","fascite plantare","instabilità"],
+   br:["caviglia","piede"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"ST 26 (Wailing)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"Ab 4 (Ginocchio)",s:"Omolat.",d:"Media",nt:""},
+     {n:"Ab 6 (Gamba inf.)",s:"Omolat.",d:"Superficiale",nt:""}
+  ]},
+  {id:"pubalgia",nm:"Pubalgia",cat:"Muscoloscheletrico",rx:"Personalizzata",
+   desc:"Dolore regione pubica/inguinale. Protocollo Roma 2018.",cn:"",
+   kw:["pubalgia","inguine","pube","pubica","inguinale","adduttori"],
+   br:["inguine","pube"],
+   pts:[
+     {n:"CV 9 (Shuifen)",s:"Centrale",d:"Media",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"Ab 7 (Qipang)",s:"Controlat.",d:"Media",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"ST 26 (Wailing)",s:"Omolat.",d:"Media",nt:""},
+     {n:"Ahshi (tra ST26–Ab5)",s:"Omolat.",d:"Superficiale",nt:"Punto locale"}
+  ]},
+  {id:"artrite_reumatoide",nm:"Artrite Reumatoide",cat:"Muscoloscheletrico",rx:"YQGY + 4 Porte + Feng Shi",
+   desc:"RCT: 88.2% vs 73.5% + metotrexato (P<0.05). Riduzione VES, FR, PCR.",cn:"Solo arti inf.: Ab4+Ab6. Solo sup.: Ab1+Ab2. Acuto: +SP15.",
+   kw:["artrite","reumatoide","poliartrite","bi syndrome","rigidità mattutina","gonfiore articolare","autoimmune","migrante"],
+   br:["articolazioni","tutto il corpo"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:"4 Porte"},
+     {n:"ST 26 (Wailing)",s:"Bilaterale",d:"Media",nt:"4 Porte"},
+     {n:"Ab 1 (Gomito)",s:"Bilaterale",d:"Superficiale",nt:"Feng Shi sup."},
+     {n:"Ab 2 (Polso)",s:"Bilaterale",d:"Superficiale",nt:""},
+     {n:"Ab 4 (Ginocchio)",s:"Bilaterale",d:"Superficiale",nt:"Feng Shi inf."},
+     {n:"Ab 6 (Gamba inf.)",s:"Bilaterale",d:"Superficiale",nt:""}
+  ]},
+
+  // ─── INTERNI / METABOLICI ───
+  {id:"obesita_metabolica",nm:"Obesità · PCOS · Diabete T2",cat:"Interni e Metabolici",rx:"Yin Qi Gui Yuan",
+   desc:"RCT DM2: 93.3% vs 23.3% (P<0.01). PCOS: superiore a metformina. Trattamento 3-6 mesi.",cn:"Elettroagopuntura bisettimanale + stile di vita.",
+   kw:["obesità","sovrappeso","diabete","glicemia","insulina","metabolica","PCOS","ovaio policistico","BMI","colesterolo","trigliceridi","sindrome metabolica","grasso addominale"],
+   br:["addome","metabolico"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 9 (Shuifen)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"SP 15 (Daheng)",s:"Bilaterale",d:"Profonda",nt:""}
+  ]},
+  {id:"costipazione",nm:"Costipazione Funzionale",cat:"Interni e Metabolici",rx:"Yin Qi Gui Yuan",
+   desc:"RCT: profonda 52.1% vs superficiale 25.0% (P<0.05). EA giornaliera 4 settimane.",cn:"Infissione 60-90mm (Terra).",
+   kw:["costipazione","stitichezza","stipsi","intestino","alvo","evacuazione","colon","peristalsi","feci","gonfiore","meteorismo"],
+   br:["addome","intestino"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 25 (Tianshu)",s:"Bilaterale",d:"Profonda",nt:"60-90mm"},
+     {n:"SP 15 (Daheng)",s:"Bilaterale",d:"Profonda",nt:""}
+  ]},
+  {id:"dispepsia",nm:"Dispepsia Funzionale",cat:"Interni e Metabolici",rx:"10 Punti Esperti",
+   desc:"RCT: 95.8% vs 33.3% (P<0.05). Stasi Qi Fegato + deficit Milza.",cn:"Include ST36, PC6.",
+   kw:["dispepsia","digestione","stomaco","nausea","gastrite","reflusso","indigestione","epigastrico","sazietà","eruttazione","appetito"],
+   br:["stomaco","addome","epigastrio"],
+   pts:[
+     {n:"CV 13 (Shangwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 25 (Tianshu)",s:"Bilaterale",d:"Profonda",nt:""},
+     {n:"ST 36 (Zusanli)",s:"Bilaterale",d:"Media",nt:"Corporeo"},
+     {n:"PC 6 (Neiguan)",s:"Bilaterale",d:"Media",nt:"Corporeo"}
+  ]},
+  {id:"ritenzione_urinaria",nm:"Ritenzione Urinaria",cat:"Interni e Metabolici",rx:"Personalizzata",
+   desc:"RCT: ago obliquo 75mm CV4: 80.8% vs 57.4% (P<0.05). Post-partum: 88.6%.",cn:"Obliquo verso vescica.",
+   kw:["ritenzione urinaria","vescica","urina","minzione","disuria","incontinenza","prostata","post-partum","urologico"],
+   br:["vescica","pelvi"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:"Obliquo 75mm"},
+     {n:"ST 26 (Wailing)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+
+  // ─── POST-ICTUS ───
+  {id:"ictus_base",nm:"Ictus (Protocollo Base)",cat:"Post-Ictus",rx:"YQGY + 4 Porte",
+   desc:"Meta-analisi 21 RCT: FMA WMD 9.53 (P<0.00001). Barthel SMD 1.02.",cn:"Controlat. a emiplegia. 30min 5x/sett 2 sett.",
+   kw:["ictus","stroke","emiplegia","emiparesi","cerebrovascolare","paralisi","paresi","riabilitazione","post-ictus","ischemico","emorragico","TIA"],
+   br:["neurologico","arti"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"ST 26 (Wailing)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"Ab 1 (Gomito)",s:"Bilaterale",d:"Superficiale",nt:""},
+     {n:"Ab 4 (Ginocchio)",s:"Bilaterale",d:"Superficiale",nt:""}
+  ]},
+  {id:"ictus_fatica",nm:"Fatica Post-Ictus",cat:"Post-Ictus",rx:"Yin Qi Gui Yuan",
+   desc:"RCT 60 pz: 4 sett BAA + riabilitazione riduce fatica post-ictus.",cn:"",
+   kw:["fatica post-ictus","stanchezza post-ictus","fatigue stroke","esaurimento post-ictus"],
+   br:["neurologico","sistemico"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+
+  // ─── NEURO / MENTALE ───
+  {id:"insonnia",nm:"Insonnia Cronica",cat:"Neurologia e Mentale",rx:"YQGY + 4 Porte",
+   desc:"RCT 94 pz: 85.41% vs estazolam 68.91% (P<0.05). Calma Shen.",cn:"Scalare: giornaliera 3gg → ogni 3gg per 11gg.",
+   kw:["insonnia","sonno","dormire","risveglio","notturno","sogni","agitazione","shen","addormentamento"],
+   br:["mentale","shen"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"ST 26 (Wailing)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"KI 17 (Shangqu)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+  {id:"depressione_menop",nm:"Depressione Menopausa",cat:"Neurologia e Mentale",rx:"Yin Qi Gui Yuan",
+   desc:"RCT 60 pz vs Deanxit: pari a 4 sett., superiore al follow-up (P<0.05). Meno effetti collaterali.",cn:"",
+   kw:["depressione","menopausa","umore","tristezza","ansia","climaterio","vampate","caldane","irritabilità","perimenopausa"],
+   br:["mentale","ginecologico"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+  {id:"parkinson",nm:"Parkinson + Depressione",cat:"Neurologia e Mentale",rx:"Yin Qi Gui Yuan",
+   desc:"Supporto fasi iniziali Parkinson con depressione. Sostiene Essenza, modula SNC.",cn:"",
+   kw:["parkinson","tremore","rigidità","bradicinesia","neurodegenerativo","dopamina","depressione parkinson"],
+   br:["neurologico","mentale"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+  {id:"cfs",nm:"Stanchezza Cronica (CFS)",cat:"Neurologia e Mentale",rx:"Yin Qi Gui Yuan",
+   desc:"40 pz: 2 sett BAA giornaliera → riduzione fatica, insonnia, dolore (P<0.01-0.05).",cn:"Giornaliera per 2 settimane.",
+   kw:["stanchezza cronica","CFS","fatica","astenia","spossatezza","esaurimento","energia","fibromialgia","debolezza"],
+   br:["sistemico","mentale"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+  {id:"cefalea",nm:"Cefalee e Emicranie",cat:"Neurologia e Mentale",rx:"Yin Qi Gui Yuan",
+   desc:"Cefalee temporali, retro-orbitarie, GB. Caso Shipsey: -50% dalla 1ª seduta.",cn:"Ahshi sopra CV12: 0.1 cun (frontale), 0.3 cun (occipitale). Ab2 dx per Stasi Qi Fegato.",
+   kw:["cefalea","emicrania","mal di testa","testa","temporale","frontale","occipitale","retro-orbitario","aura","pulsante","tensivo","fegato"],
+   br:["testa"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:"Influenza Fegato"},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:"Qi → testa"},
+     {n:"Ab 2 (Gomito dx)",s:"Destra",d:"Superficiale",nt:"Punto Qi Fegato"},
+     {n:"Ahshi sopra CV12",s:"Variabile",d:"Superficiale",nt:"0.1–0.3 cun"}
+  ]},
+
+  // ─── GINECOLOGIA ───
+  {id:"dismenorrea",nm:"Dismenorrea",cat:"Ginecologia",rx:"Yin Qi Gui Yuan",
+   desc:"Mestruazioni dolorose. Ab8 specifico mestruale. Caso Shipsey: riduzione drastica.",cn:"Ab8: 1.0–1.5 cun. CV4 per Fegato.",
+   kw:["dismenorrea","mestruazione","ciclo","crampi","dolore mestruale","PMS","premestruale","utero","ovaie","coaguli","amenorrea"],
+   br:["pelvi","ginecologico"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:"Influenza Fegato"},
+     {n:"Ab 8 (Qi Wai)",s:"Bilaterale",d:"Profonda",nt:"1 cun lat. CV6, 1.0–1.5 cun"},
+     {n:"KI 13 (Qixue)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+  {id:"mastopatia",nm:"Mastopatia",cat:"Ginecologia",rx:"Yin Qi Gui Yuan",
+   desc:"RCT: 84.4% vs 68.4% (P<0.01). Migliori risultati per dolore moderato.",cn:"",
+   kw:["mastopatia","seno","mammella","ciclomastopatie","mastodinia","nodulo mammario","fibrocistica"],
+   br:["seno","ginecologico"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"ST 24 (Huaroumen)",s:"Bilaterale",d:"Media",nt:""},
+     {n:"SP 15 (Daheng)",s:"Bilaterale",d:"Media",nt:""}
+  ]},
+
+  // ─── ALTRE ───
+  {id:"still",nm:"Malattia di Still (AOSD)",cat:"Altre Condizioni",rx:"Yin Qi Gui Yuan",
+   desc:"Patologia infiammatoria sistemica rara. Case report pubblicato.",cn:"",
+   kw:["still","autoimmune","febbre","infiammazione sistemica","rash","ferritina","artralgia"],
+   br:["sistemico"],
+   pts:[
+     {n:"CV 12 (Zhongwan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 10 (Xiawan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 6 (Qihai)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"CV 4 (Guanyuan)",s:"Centrale",d:"Profonda",nt:""},
+     {n:"SP 15 (Daheng)",s:"Bilaterale",d:"Profonda",nt:""},
+     {n:"ST 25 (Tianshu)",s:"Bilaterale",d:"Profonda",nt:""}
+  ]}
+];
+
+// ═══════════════════════════
+//  LOCAL EXPERT ENGINE
+// ═══════════════════════════
+function norm(t){ return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim(); }
+
+function analyze(input){
+  const n = norm(input);
+  return P.map(p=>{
+    let sc=0, mk=[];
+    p.kw.forEach(k=>{
+      const nk=norm(k);
+      if(n.includes(nk)){ sc += nk.split(" ").length>1?15:10; mk.push(k); }
+      else {
+        const pp=nk.split(" ").filter(w=>w.length>2);
+        const m=pp.filter(w=>n.includes(w));
+        if(m.length>0 && m.length>=pp.length*.5){ sc+=5*m.length; mk.push(k+"~"); }
+      }
+    });
+    p.br.forEach(r=>{ if(n.includes(norm(r))){ sc+=8; mk.push("⦿"+r); }});
+    if(n.includes(norm(p.nm))) sc+=20;
+    // Context bonuses
+    if(/donna|femmin|signora/.test(n)&&["dismenorrea","mastopatia","depressione_menop","obesita_metabolica"].includes(p.id)) sc+=5;
+    if(/menopaus|climaterio|vampat/.test(n)&&p.id==="depressione_menop") sc+=12;
+    if(/cronic|lunga data|da anni|degenerativ/.test(n)&&["cervicoartrosi","artrite_reumatoide"].includes(p.id)) sc+=5;
+    if(/irradiat|scende|percorre|lungo la gamba|natica|gluteo/.test(n)&&p.id==="lombosciatalgia") sc+=12;
+    if(/formicolio|parestesi|intorpid/.test(n)&&["tunnel_carpale","cervicoartrosi"].includes(p.id)) sc+=8;
+    if(/computer|mouse|tastiera/.test(n)&&["tunnel_carpale","epicondilite","cervicalgia"].includes(p.id)) sc+=6;
+    if(/sonno|dorm|insomni|sveglia|notte/.test(n)&&p.id==="insonnia") sc+=10;
+    if(/ictus|stroke|emipleg|paralisi/.test(n)&&["ictus_base","ictus_fatica"].includes(p.id)) sc+=10;
+    return {p,sc,mk:[...new Set(mk)]};
+  }).filter(r=>r.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,5);
+}
+
+function detectLat(t){ const n=norm(t); if(/\b(destra|destro|dx)\b/.test(n))return"destra"; if(/\b(sinistra|sinistro|sx)\b/.test(n))return"sinistra"; return null; }
+
+// ═══════════════════════════
+//  STATE & RENDER
+// ═══════════════════════════
+let S = { tab:'list', q:'', sel:null, ei:'', er:null };
+const $ = id => document.getElementById(id);
+
+function go(p){ Object.assign(S,p); render(); }
+
+function dB(d){ return d==="Profonda"?"b-earth":d==="Media"?"b-man":"b-heaven"; }
+function sB(s){ if(s.includes("Bilat"))return"b-bilat"; if(s.includes("Omolat"))return"b-ipsi"; if(s.includes("Controlat"))return"b-contra"; return"b-central"; }
+
+const ICO = {
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+  pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+  chev: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>',
+  info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+};
+
+function render(){
+  let h = '<div class="status-spacer"></div>';
+
+  // HEADER
+  h += `<div class="hdr"><div>
+    <div class="hdr-title serif"><em>Addomino</em>Prot</div>
+    <div class="hdr-subtitle">Bo Zhiyun · ${P.length} Protocolli · Offline</div>
+  </div>`;
+  if(S.sel) h += `<button class="hdr-back" onclick="go({sel:null})">← Indietro</button>`;
+  h += `</div>`;
+
+  // SCROLL
+  h += '<div class="scroll-area"><div class="scroll-inner">';
+  if(S.sel) h += renderDet();
+  else if(S.tab==='list') h += renderList();
+  else h += renderExpert();
+  h += '</div></div>';
+
+  // BOTTOM NAV (hide when detail)
+  if(!S.sel){
+    h += `<nav class="nav">
+      <button class="nav-btn ${S.tab==='list'?'active':''}" onclick="go({tab:'list'})">${ICO.list}<span>Protocolli</span></button>
+      <button class="nav-btn ${S.tab==='expert'?'active':''}" onclick="go({tab:'expert'})">${ICO.pulse}<span>Analisi</span></button>
+    </nav>`;
+  }
+
+  $('app').innerHTML = h;
+}
+
+function renderList(){
+  const q = S.q.toLowerCase();
+  const fl = q ? P.filter(p=> p.nm.toLowerCase().includes(q)||p.desc.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)||p.kw.some(k=>k.toLowerCase().includes(q))) : P;
+  let h = `<div class="search-wrap"><span class="ico">${ICO.search}</span>
+    <input type="text" placeholder="Cerca patologia o sintomo..." value="${S.q}" oninput="S.q=this.value;render()"/></div>`;
+  if(!fl.length) return h+'<div class="empty-state">Nessun protocollo trovato.</div>';
+  let cat='';
+  fl.forEach(p=>{
+    if(p.cat!==cat){ cat=p.cat; h+=`<div class="cat-hdr">${cat}</div>`; }
+    h+=`<div class="p-card" onclick="go({sel:P.find(x=>x.id==='${p.id}')})">
+      <div><h3>${p.nm}</h3><p>${p.desc.substring(0,85)}${p.desc.length>85?'…':''}</p>
+      <span class="pts-count">${p.pts.length} punti · ${p.rx}</span></div>${ICO.chev}</div>`;
+  });
+  return h;
+}
+
+function renderDet(){
+  const p = S.sel;
+  let h = `<div class="det-hero"><h2>${p.nm}</h2><div class="rx-badge">⚡ ${p.rx}</div><div class="desc">${p.desc}</div></div>`;
+  if(p.cn) h+=`<div class="clin-note"><strong>📋 Nota:</strong> ${p.cn}</div>`;
+  
+  h+=`<div class="pts-card"><div class="hd">Prescrizione · ${p.pts.length} punti</div>`;
+  p.pts.forEach(pt=>{
+    h+=`<div class="pt-row"><div><div class="pt-name">${pt.n}</div>${pt.nt?`<div class="pt-note">${pt.nt}</div>`:''}</div>
+    <div class="badges"><span class="badge ${sB(pt.s)}">${pt.s}</span><span class="badge ${dB(pt.d)}">${pt.d}</span></div></div>`;
+  });
+  h+='</div>';
+
+  h+=`<div class="legend"><h4>${ICO.info} Profondità — Metodo Bo Zhiyun</h4>
+    <div class="legend-row"><span class="badge b-earth" style="flex-shrink:0">Terra</span><span class="lbl"><strong>1.0–1.5 cun.</strong> Organi Zang-Fu. Aghi 32G perpendicolari.</span></div>
+    <div class="legend-row"><span class="badge b-man" style="flex-shrink:0">Uomo</span><span class="lbl"><strong>0.5–1.0 cun.</strong> Meridiani Jing Luo (12 regolari).</span></div>
+    <div class="legend-row"><span class="badge b-heaven" style="flex-shrink:0">Cielo</span><span class="lbl"><strong>0.1–0.5 cun.</strong> Tartaruga (Shen Gui). Arti e superficie.</span></div>
+  </div>`;
+  return h;
+}
+
+function renderExpert(){
+  const tags=['Cervicale cronica','Spalla dx congelata','Sciatalgia sx','Lombalgia acuta',
+    'Ginocchio dx','Tunnel carpale','Insonnia','Menopausa depressione','CFS stanchezza',
+    'Ictus emiplegia sx','Costipazione','Diabete obesità','Cefalea temporale','Dismenorrea grave','Artrite reumatoide'];
+  let h=`<div class="expert-card"><h2 class="serif">Analisi Clinica</h2>
+    <p class="sub">Descrivi sintomi e anamnesi. Il sistema esperto locale analizzerà il caso tra ${P.length} protocolli — <b>nessuna connessione necessaria.</b></p>
+    <div class="qtags">`;
+  tags.forEach(t=>{ h+=`<button class="qtag" onclick="S.ei='${t}';S.er=null;render();setTimeout(()=>{let ta=$('ei');if(ta)ta.focus();},50)">${t}</button>`; });
+  h+=`</div><textarea id="ei" placeholder="Es: Donna 55 anni, dolore lombare irradiato gamba destra fino al piede, formicolio, peggiora seduta prolungata..."
+    oninput="S.ei=this.value">${S.ei}</textarea>
+    <button class="btn-go" onclick="S.er=analyze(S.ei);render()" ${!S.ei.trim()?'disabled':''}>⚡ Analizza</button></div>`;
+
+  if(S.er) h+=renderResults();
+  return h;
+}
+
+function renderResults(){
+  const res=S.er, lat=detectLat(S.ei);
+  if(!res.length) return '<div class="empty-state" style="margin-top:20px">Nessuna corrispondenza. Prova con più dettagli.</div>';
+  const mx=res[0].sc;
+  let h='<div class="res-section">';
+  res.forEach((r,i)=>{
+    const top=i===0, pct=Math.min(100,Math.round(r.sc/mx*100));
+    const sc=pct>=75?'sc-hi':pct>=40?'sc-md':'sc-lo';
+    const kws=r.mk.filter(k=>!k.startsWith("⦿")&&!k.endsWith("~"));
+    const reason=kws.length?'Corrispondenze: '+kws.join(', '):'Match generale';
+    h+=`<div class="res-card ${top?'top':''}" onclick="go({sel:r.p,tab:'list'})" style="cursor:pointer">
+      <div class="res-top"><h3>${top?'🎯 ':''}${r.p.nm}</h3><span class="res-score ${sc}">${top?'Top':pct+'%'}</span></div>
+      <div class="res-body"><div class="res-cat">${r.p.cat}</div>${r.p.desc}<div class="res-reason">💡 ${reason}</div></div>
+      <div class="res-pts">`;
+    r.p.pts.forEach(pt=>{
+      let sl=pt.s;
+      if(lat){ if(pt.s.includes("Omolat"))sl=lat==='destra'?'Dx (malato)':'Sx (malato)'; if(pt.s.includes("Controlat"))sl=lat==='destra'?'Sx (sano)':'Dx (sano)'; }
+      h+=`<span class="res-pt">${pt.n} <small style="opacity:.5">${sl}</small></span>`;
+    });
+    h+='</div></div>';
+  });
+  if(lat) h+=`<div class="lat-note">📐 <b>Lateralità:</b> lato ${lat} rilevato — punti adattati automaticamente.</div>`;
+  h+=`<div class="disclaimer">⚕️ Sistema esperto basato su ${P.length} protocolli clinici. La scelta finale spetta al medico curante.</div></div>`;
+  return h;
+}
+
+// ═══════ INSTALL PROMPT ═══════
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner(){
+  if(document.querySelector('.install-bar')) return;
+  const bar = document.createElement('div');
+  bar.className = 'install-bar';
+  bar.innerHTML = `<p><b>Installa AddominoProt</b><small>Accesso rapido dalla home</small></p>
+    <div style="display:flex;gap:6px"><button onclick="installApp()">Installa</button>
+    <button class="dismiss" onclick="this.closest('.install-bar').remove()">✕</button></div>`;
+  document.body.appendChild(bar);
+}
+
+function installApp(){
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(() => { deferredPrompt=null; document.querySelector('.install-bar')?.remove(); });
+}
+
+// ═══════ INIT ═══════
+render();
+</script>
+</body>
+</html>
